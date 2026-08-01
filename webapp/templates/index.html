@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}微表情定位与识别系统 - 首页{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Hero 区域 -->
+  <div class="text-center mb-5">
+    <div class="display-4 fw-bold mb-3">
+      <i class="bi bi-eye-fill text-primary me-3"></i>
+      微表情定位与识别系统
+    </div>
+    <p class="lead text-muted">
+      基于端到端的微表情识别与检测可视化平台 &nbsp;·&nbsp;
+      支持 CASME2 / SAMM / SMIC / CAS(ME)³ 数据集
+    </p>
+    <hr class="w-50 mx-auto my-4">
+  </div>
+
+  <!-- 功能卡片区 -->
+  <div class="row g-4 justify-content-center">
+
+    <!-- 功能一 -->
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm h-100 feature-card">
+        <div class="card-body p-5 text-center">
+          <div class="feature-icon bg-primary bg-gradient mb-4 mx-auto">
+            <i class="bi bi-camera-video-fill text-white fs-2"></i>
+          </div>
+          <h4 class="card-title fw-bold mb-3">微表情识别</h4>
+          <p class="card-text text-muted mb-4">
+            上传一段包含微表情的短视频片段，系统自动进行：
+          </p>
+          <ul class="list-group list-group-flush text-start mb-4">
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>人脸裁剪与对齐
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>顶点帧自动检测（光应变 + UPC）
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>HRNet 人脸特征提取
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>TV-L1 光流计算
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>PGCAN 模型情绪分类
+            </li>
+          </ul>
+          <a href="/recognition" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-arrow-right-circle me-2"></i>开始识别
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能二 -->
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm h-100 feature-card">
+        <div class="card-body p-5 text-center">
+          <div class="feature-icon bg-success bg-gradient mb-4 mx-auto">
+            <i class="bi bi-film text-white fs-2"></i>
+          </div>
+          <h4 class="card-title fw-bold mb-3">端到端微表情定位与识别</h4>
+          <p class="card-text text-muted mb-4">
+            上传长视频，系统端到端检测微表情区间与情绪：
+          </p>
+          <ul class="list-group list-group-flush text-start mb-4">
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>全帧人脸裁剪（自适应头部运动）
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>滑动窗口推理（window=0.4s, stride=0.2s）
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>多尺度时序检测器（MultiScale Detector）
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>端到端同步情绪识别（MultiScale Detector）
+            </li>
+            <li class="list-group-item border-0 ps-0">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>帧级得分曲线 + 区间可视化
+            </li>
+          </ul>
+          <a href="/detection" class="btn btn-success btn-lg w-100">
+            <i class="bi bi-arrow-right-circle me-2"></i>开始检测
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 技术说明 -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card bg-dark text-white border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-3">
+            <i class="bi bi-info-circle me-2"></i>技术说明
+          </h5>
+          <div class="row g-3 small">
+            <div class="col-md-4">
+              <div class="opacity-75 mb-1 fw-bold">识别模型（功能一）</div>
+              <div class="text-muted">
+                Progressive Guided Cross Attention Net（PGCAN）<br>
+                Composite 数据集（CASME2 + SMIC + SAMM），3分类：正向/负向/惊讶
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="opacity-75 mb-1 fw-bold">端到端定位与识别模型（功能二）</div>
+              <div class="text-muted">
+                Multi-Scale Temporal Detector<br>
+                SAMM-LV / CAS(ME)³ 数据集，scales=[0.025, 0.1, 0.2, 0.4] 秒
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="opacity-75 mb-1 fw-bold">预处理流水线</div>
+              <div class="text-muted">
+                dlib 68点人脸裁剪（256×256）<br>
+                WFLW HRNet 特征提取（256×64×64）<br>
+                TV-L1 光流 [u, v, strain]（3×256×256）
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

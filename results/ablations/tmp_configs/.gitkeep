@@ -1,0 +1,6 @@
+# 请将以下文件放置于此目录（功能一 / 识别模型配置文件）：
+#
+#   ablation_face_input_onset.yaml
+#
+# 对应 config.py 中 DEFAULT_RECOGNITION_CFG：
+#   results/ablations/tmp_configs/ablation_face_input_onset.yaml

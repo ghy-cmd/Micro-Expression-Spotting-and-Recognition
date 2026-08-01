@@ -1,0 +1,113 @@
+# 微表情检测训练配置（LOSO）
+# 注意：模型超参数来自识别任务的超参数搜索最佳结果
+
+# 数据配置
+data:
+  dataset_group: sammlv  # 数据集组名：sammlv, casme_lv 等
+  processed_root: data/processed  # 预处理数据根目录
+  fps: 200  # SAMM-LV帧率
+
+# 模型配置（来自超参数搜索最佳结果）
+model:
+  num_classes: 4  # 微表情情绪类别数：positive/negative/surprise/others（与 ME-TST 对齐）
+                  # 实际分类数由代码根据 training.neutral_in_classification 动态调整：
+                  #   false → 4-class（只对微表情样本计算分类损失）
+                  #   true  → 5-class（微表情 4 类 + neutral 作为第 5 类）
+  
+  # Stage配置（超参数搜索结果）
+  stage_channels: [64, 96, 192, 384]  # 各stage的特征通道数
+  stage_blocks: [2, 2, 3, 2]  # 每个stage的block数
+  guidance_layers: [1, 1, 1, 1]  # 每个stage的引导层数
+  
+  # Transformer参数（超参数搜索结果）
+  num_heads: 16  # 注意力头数（从4增加到16）
+  transformer_dropout: 0.0017185212144986695  # Transformer dropout（显著降低）
+  sr_ratios: [4, 2, 1, 1]  # 每个stage的空间降维比例
+  
+  # CNN dropout（超参数搜索结果）
+  cnn_dropout: 0.23382766016860948
+  
+  # 分类器参数（超参数搜索结果）
+  classifier_dropout: 0.5051927023732775
+  
+  # 多尺度时间窗口配置
+  #
+  # precomputed_scales（超集）：预处理时用 --scales 提取了哪些偏移的特征文件。
+  #   只要特征文件已存在，不需要重跑预处理。
+  #
+  # scales（训练子集）：本次训练实际使用哪些尺度，必须是 precomputed_scales 的子集。
+  #   改这里即可切换消融组合，无需重新预处理。
+  #
+  # 消融示例（均基于同一份预处理特征）：
+  #   scales: [0.4]                      # 单尺度：仅长程
+  #   scales: [0.025, 0.4]               # 双尺度：短+长
+  #   scales: [0.025, 0.1, 0.2, 0.4]    # 完整4尺度（默认）
+  #
+  precomputed_scales: [0.025, 0.1, 0.2, 0.4, 0.8, 1.2]  # 预处理时提取的全部尺度（超集）
+  scales: [0.025, 0.1, 0.2, 0.4]              # 本次训练使用的尺度（子集）
+
+  share_weights: true   # 各尺度是否共享 backbone 权重
+  fusion_type: attention  # 多尺度融合方式: attention 或 concat
+  use_dual_task: true     # 双任务：检测 + 分类
+
+  # 消融配置
+  ablation:
+    use_guidance: true        # 是否使用 Cross-Attention 引导
+    guidance_mode: full       # full | face_to_of_only | of_to_face_only
+    face_input: onset         # onset: 只用 off 帧（x1）；diff: 差值；apex: 只用参考帧
+
+# 训练配置（来自超参数搜索最佳结果）
+training:
+  batch_size: 32  # 批次大小
+  num_workers: 4  # 数据加载进程数
+  epochs: 5  # 训练轮数（从2增加到30）
+  
+  # 优化器配置（超参数搜索结果，学习率已调小）
+  optimizer: adamw
+  learning_rate: 9.47770030871716e-04
+  betas: [0.9, 0.999]  # Adam优化器的beta参数
+  weight_decay: 0.0006986515296124338  # 权重衰减
+  
+  # 学习率调度（超参数搜索结果）
+  min_lr: 9.47770030871716e-05  # 最小学习率
+  warmup_epochs: 0  # 预热epoch数（从5增加到7）
+  
+  # 训练技巧（超参数搜索结果）
+  grad_clip: 1.2361095809351645  # 梯度裁剪
+  
+  # 损失权重配置（解决loss不平衡问题）
+  detection_loss_weight: 1.0      # 检测损失权重
+  classification_loss_weight: 10.0  # 分类损失权重（增大以平衡难度）
+  # 说明：如果det_loss快速下降但cls_loss仍然较大，可以增大classification_loss_weight
+  
+  # 分类损失配置
+  neutral_in_classification: true  # 分类模式开关：
+    # false: 只对微表情样本计算分类损失（4分类，与 ME-TST 严格对齐）
+    # true:  neutral 样本作为第 5 类参与分类损失计算（5分类）
+
+# 日志和保存
+# 只需修改 run_tag，save_dir / tensorboard_dir / results_dir 由代码自动生成：
+#   checkpoints/{run_tag} / runs/{run_tag} / results/loso/{run_tag}
+logging:
+  run_tag: sammlv_v1           # ← 每次配置变化时修改此标签
+  log_interval: 10  # 每10个batch打印一次
+  
+# LOSO配置
+loso:
+  save_per_subject: true  # 是否保存每个被试的最佳模型
+  save_final_results: true  # 是否保存最终结果汇总
+
+# Spotting 评估（长视频密集滑窗 + ME-TST IoU）
+spotting_eval:
+  enabled: true
+  window_sec: 0.4
+  stride_sec: 0.2  # window/2
+  p: 0.45  # Moilanen阈值参数，越小阈值越低（更敏感）
+  # 每隔 eval_interval 个 epoch 在训练循环内做一次 spotting eval，
+  # 以 mAP@0.5 作为 best_model 保存标准
+  eval_interval: 0
+  # 调试用：限制评估视频数量（null 表示不限制）
+  limit_videos: null
+
+# 随机种子
+seed: 42

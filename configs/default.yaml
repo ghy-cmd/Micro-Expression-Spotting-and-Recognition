@@ -1,0 +1,38 @@
+# 默认训练配置
+
+# 模型配置
+model:
+  name: 'MicroExpressionModel'
+  num_classes: 7  # 微表情类别数量
+  # TODO: 添加更多模型参数
+
+# 数据配置
+data:
+  root: 'data/'
+  batch_size: 32
+  num_workers: 4
+  # TODO: 添加数据增强配置
+
+# 训练配置
+training:
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  optimizer: 'adam'
+  scheduler: 'step'
+  # TODO: 添加更多训练参数
+
+# 验证配置
+validation:
+  interval: 1  # 每隔多少个epoch验证一次
+  metric: 'accuracy'  # 验证指标
+
+# 日志和保存
+logging:
+  log_dir: 'logs/'
+  checkpoint_dir: 'checkpoints/'
+  save_interval: 10  # 每隔多少个epoch保存一次
+
+# 其他配置
+seed: 42
+gpu: '0'

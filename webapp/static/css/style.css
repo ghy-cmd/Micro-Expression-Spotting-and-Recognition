@@ -1,0 +1,162 @@
+/* webapp/static/css/style.css */
+
+/* ────────────────────────────────────────────────────────────
+   全局字体 & 基础
+   ──────────────────────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+}
+
+/* ────────────────────────────────────────────────────────────
+   功能卡片（首页）
+   ──────────────────────────────────────────────────────────── */
+.feature-card {
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12) !important;
+}
+
+.feature-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ────────────────────────────────────────────────────────────
+   拖拽上传区域
+   ──────────────────────────────────────────────────────────── */
+.drop-zone {
+  border: 2px dashed #ced4da;
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+  min-height: 100px;
+}
+.drop-zone:hover {
+  border-color: #0d6efd;
+  background: #f0f5ff;
+}
+.drop-zone.drag-over {
+  border-color: #0d6efd;
+  background: #e8f0fe;
+  box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
+}
+
+/* ────────────────────────────────────────────────────────────
+   帧图像（裁剪预览）
+   ──────────────────────────────────────────────────────────── */
+.frame-img {
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ────────────────────────────────────────────────────────────
+   卡片统一圆角
+   ──────────────────────────────────────────────────────────── */
+.card {
+  border-radius: 12px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   概率进度条文字
+   ──────────────────────────────────────────────────────────── */
+.progress-bar {
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 36px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   统计数字
+   ──────────────────────────────────────────────────────────── */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ────────────────────────────────────────────────────────────
+   导航链接 hover 效果
+   ──────────────────────────────────────────────────────────── */
+.navbar-nav .nav-link {
+  border-radius: 6px;
+  padding: 6px 12px;
+  transition: background 0.15s;
+}
+.navbar-nav .nav-link:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.navbar-nav .nav-link.active {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ────────────────────────────────────────────────────────────
+   区间表格 hover 高亮
+   ──────────────────────────────────────────────────────────── */
+#det-intervals-table tbody tr:hover {
+  background-color: rgba(25, 135, 84, 0.05);
+}
+
+/* ────────────────────────────────────────────────────────────
+   进度条动画颜色
+   ──────────────────────────────────────────────────────────── */
+#rec-progress-bar {
+  background: linear-gradient(90deg, #0d6efd, #6610f2);
+}
+#det-progress-bar {
+  background: linear-gradient(90deg, #198754, #20c997);
+}
+
+/* ────────────────────────────────────────────────────────────
+   置信度进度条
+   ──────────────────────────────────────────────────────────── */
+#rec-prob-bars .progress {
+  border-radius: 6px;
+  background: #e9ecef;
+}
+
+/* ────────────────────────────────────────────────────────────
+   Chart.js 画布圆角
+   ──────────────────────────────────────────────────────────── */
+#det-score-chart {
+  border-radius: 8px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   响应式：小屏幕上隐藏部分说明文字
+   ──────────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .feature-card .list-group-item {
+    font-size: 0.875rem;
+  }
+  .frame-img {
+    max-height: 150px;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────
+   暗色背景下的文字适配
+   ──────────────────────────────────────────────────────────── */
+.bg-dark .text-muted {
+  color: #adb5bd !important;
+}
+
+/* ────────────────────────────────────────────────────────────
+   主结果卡片：左边框颜色由 JS 动态注入
+   ──────────────────────────────────────────────────────────── */
+#rec-result-main {
+  border-left-width: 5px !important;
+  border-left-style: solid !important;
+  border-radius: 12px;
+  transition: border-left-color 0.3s;
+}

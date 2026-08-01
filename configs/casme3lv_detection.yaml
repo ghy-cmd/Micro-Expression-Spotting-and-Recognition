@@ -1,0 +1,115 @@
+# 微表情检测训练配置（LOSO）— CASME3 Long Videos (Part A)
+# 数据集：CASME3-LV（30fps color 视频）
+# 标注：annotations/CAS(ME)3_part_A_v2.xls（区间），annotations/cas(me)3_part_A_ME_label_JpgIndex_v2.xlsx（情绪）
+# 帧数据：data/processed/casme3_lv/{subject}/{video_id}/color/{frame}.jpg
+
+# 数据配置
+data:
+  dataset_group: casme3lv       # 必须与 loaders/casme3lv_dataset.py 注册名一致
+  processed_root: data/processed  # 预处理数据根目录（特征、标注 CSV、裁剪帧均在此）
+  data_root: data/processed       # casme3_lv 原始帧所在根目录（同 processed_root）
+  fps: 30                         # CASME3-LV color 视频帧率
+
+# 模型配置（与 SAMM-LV 保持一致，沿用超参数搜索结果）
+model:
+  num_classes: 4  # 微表情情绪类别数：positive/negative/surprise/others（与 ME-TST 对齐）
+                  # 实际分类数由代码根据 training.neutral_in_classification 动态调整：
+                  #   false → 4-class（只对微表情样本计算分类损失）
+                  #   true  → 5-class（微表情 4 类 + neutral 作为第 5 类）
+
+  # Stage 配置
+  stage_channels: [64, 96, 192, 384]
+  stage_blocks: [2, 2, 3, 2]
+  guidance_layers: [1, 1, 1, 1]
+
+  # Transformer 参数
+  num_heads: 16
+  transformer_dropout: 0.0017185212144986695
+  sr_ratios: [4, 2, 1, 1]
+
+  # CNN dropout
+  cnn_dropout: 0.23382766016860948
+
+  # 分类器参数
+  classifier_dropout: 0.5051927023732775
+
+  # 多尺度时间窗口配置
+  #
+  # precomputed_scales（超集）：预处理时用 --scales 提取的全部尺度。
+  #   只要特征文件已存在，不需要重跑预处理。
+  #
+  # scales（训练子集）：本次训练实际使用哪些尺度，必须是 precomputed_scales 的子集。
+  #   改这里即可切换消融组合，无需重新预处理。
+  #
+  # 消融示例（均基于同一份预处理特征）：
+  #   scales: [0.4]                      # 单尺度：仅长程
+  #   scales: [0.025, 0.4]               # 双尺度：短+长
+  #   scales: [0.025, 0.1, 0.2, 0.4]    # 完整4尺度（默认）
+  #
+  precomputed_scales: [0.025, 0.1, 0.2, 0.4, 0.8, 1.2]  # 预处理时提取的全部尺度（超集）
+  scales: [0.025, 0.1, 0.2, 0.4]              # 本次训练使用的尺度（子集）
+
+  share_weights: true     # 各尺度是否共享 backbone 权重
+  fusion_type: attention  # 多尺度融合方式: attention 或 concat
+  use_dual_task: true     # 双任务：检测 + 分类
+
+  # 消融配置
+  ablation:
+    use_guidance: true        # 是否使用 Cross-Attention 引导
+    guidance_mode: full       # full | face_to_of_only | of_to_face_only
+    face_input: onset         # onset: 只用 off 帧（x1）；diff: 差值；apex: 只用参考帧
+
+# 训练配置
+training:
+  batch_size: 32
+  num_workers: 4
+  epochs: 5
+
+  # 优化器配置
+  optimizer: adamw
+  learning_rate: 9.47770030871716e-04
+  betas: [0.9, 0.999]
+  weight_decay: 0.0006986515296124338
+
+  # 学习率调度（固定学习率，无预热/退火）
+  min_lr: 9.47770030871716e-05
+  warmup_epochs: 0
+
+  # 训练技巧
+  grad_clip: 1.2361095809351645
+
+  # 损失权重配置
+  detection_loss_weight: 1.0
+  classification_loss_weight: 10.0
+
+  # 分类损失配置
+  neutral_in_classification: true  # 分类模式开关：
+    # false: 只对微表情样本计算分类损失（4 分类，与 ME-TST 严格对齐）
+    # true:  neutral 样本作为第 5 类参与分类损失计算（5 分类）
+
+# 日志和保存
+# 只需修改 run_tag，save_dir / tensorboard_dir / results_dir 由代码自动生成：
+#   checkpoints/{run_tag} / runs/{run_tag} / results/loso/{run_tag}
+logging:
+  run_tag: casme3lv_v1           # ← 每次配置变化时修改此标签
+  log_interval: 10
+
+# LOSO 配置
+loso:
+  save_per_subject: true
+  save_final_results: true
+
+# Spotting 评估（长视频密集滑窗 + ME-TST IoU）
+# CASME3-LV 帧率 30fps：
+#   window_sec=0.4 → 12帧窗口（与 max(scales)=0.4s 对齐，等于模型感受野）
+#   stride_sec=0.2 → 6帧步长（window / 2）
+spotting_eval:
+  enabled: true
+  window_sec: 0.4          # 30fps × 0.4s = 12帧滑窗（与 max(scales) 对齐）
+  stride_sec: 0.2          # window / 2
+  p: 0.45                  # Moilanen 阈值系数：threshold = mean + p × (max - mean)
+  eval_interval: 0         # 0=不进行 spotting eval
+  limit_videos: null       # 调试用：null=不限制；3=只跑前3个视频加速验证
+
+# 随机种子
+seed: 42

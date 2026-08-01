@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}端到端微表情定位与识别{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center mb-4">
+    <a href="/" class="btn btn-outline-secondary btn-sm me-3">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+      <h3 class="mb-0 fw-bold">
+        <i class="bi bi-film text-success me-2"></i>端到端微表情定位与识别
+      </h3>
+      <div class="text-muted small">
+        任意长视频 · 自动人脸裁剪 · 滑动窗口推理 · 区间可视化
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- 左栏：配置 + 上传 -->
+    <div class="col-lg-4">
+
+      <!-- 模型选择 -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-success text-white py-2">
+          <i class="bi bi-gear-fill me-2"></i>模型配置
+        </div>
+        <div class="card-body p-3">
+          <label class="form-label small fw-bold">端到端定位与识别模型</label>
+          <select id="det-ckpt-select" class="form-select form-select-sm mb-2">
+            <option value="">加载中...</option>
+          </select>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="det-use-cuda" disabled>
+            <label class="form-check-label small" for="det-use-cuda">
+              使用 GPU（CUDA）
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 上传区域 -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-success text-white py-2">
+          <i class="bi bi-upload me-2"></i>上传视频
+        </div>
+        <div class="card-body p-3">
+          <div id="det-drop-zone" class="drop-zone text-center p-4 rounded mb-3">
+            <i class="bi bi-cloud-upload fs-2 text-muted d-block mb-2"></i>
+            <div class="small text-muted">拖拽长视频至此处，或</div>
+            <label for="det-file-input" class="btn btn-outline-success btn-sm mt-2">
+              选择文件
+            </label>
+            <input type="file" id="det-file-input" class="d-none" accept="video/*">
+            <div id="det-file-name" class="mt-2 small text-success fw-bold"></div>
+          </div>
+          <!-- 视频预览（选择文件后显示） -->
+          <div id="det-preview-wrap" class="d-none mb-3">
+            <video id="det-preview-video"
+                   class="w-100 rounded"
+                   style="max-height:220px;object-fit:contain;background:#000;"
+                   controls
+                   preload="metadata">
+            </video>
+          </div>
+          <div class="text-muted small mb-3">
+            <i class="bi bi-info-circle me-1"></i>
+            支持 mp4 / avi / mov / mkv，无帧数限制（大视频需等待较长时间）
+          </div>
+          <button id="det-submit-btn" class="btn btn-success w-100" disabled>
+            <i class="bi bi-search me-1"></i>开始检测
+          </button>
+        </div>
+      </div>
+
+      <!-- 进度卡 -->
+      <div id="det-progress-card" class="card shadow-sm d-none">
+        <div class="card-body p-3">
+          <div class="small fw-bold mb-2">
+            处理进度
+            <span id="det-task-badge" class="badge bg-secondary ms-1"></span>
+          </div>
+          <div class="progress mb-2" style="height:10px">
+            <div id="det-progress-bar"
+                 class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+                 style="width:0%"></div>
+          </div>
+          <div id="det-progress-msg" class="small text-muted">等待处理...</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 右栏：检测结果 -->
+    <div class="col-lg-8">
+
+      <!-- 占位 -->
+      <div id="det-placeholder" class="card border-0 shadow-sm h-100
+           d-flex align-items-center justify-content-center">
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-film fs-1 mb-3 d-block opacity-25"></i>
+          <div>请上传视频并点击"开始检测"</div>
+          <div class="small mt-2">后台异步处理，请等待进度完成</div>
+        </div>
+      </div>
+
+      <!-- 结果区 -->
+      <div id="det-result-area" class="d-none">
+
+        <!-- 统计摘要 -->
+        <div class="card shadow-sm mb-3" id="det-summary-card">
+          <div class="card-body p-3">
+            <div class="row text-center g-2">
+              <div class="col-3">
+                <div class="stat-num text-success fw-bold fs-4" id="det-stat-intervals">—</div>
+                <div class="small text-muted">检测区间</div>
+              </div>
+              <div class="col-3">
+                <div class="stat-num fw-bold fs-4" id="det-stat-frames">—</div>
+                <div class="small text-muted">总帧数</div>
+              </div>
+              <div class="col-3">
+                <div class="stat-num fw-bold fs-4" id="det-stat-fps">—</div>
+                <div class="small text-muted">帧率 (fps)</div>
+              </div>
+              <div class="col-3">
+                <div class="stat-num fw-bold fs-4" id="det-stat-time">—</div>
+                <div class="small text-muted">处理时长(s)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 帧级得分曲线 -->
+        <div class="card shadow-sm mb-3">
+          <div class="card-header py-2 small fw-bold">
+            <i class="bi bi-graph-up me-1 text-success"></i>
+            帧级定位概率曲线
+            <span class="text-muted fw-normal ms-2">（蓝色线 = 定位概率，绿色区域 = 预测微表情区间）</span>
+          </div>
+          <div class="card-body p-2" style="height: 260px; position: relative;">
+            <canvas id="det-score-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 帧级情绪概率曲线 -->
+        <div class="card shadow-sm mb-3">
+          <div class="card-header py-2 small fw-bold">
+            <i class="bi bi-bar-chart-line me-1 text-warning"></i>
+            帧级情绪概率曲线
+            <span class="text-muted fw-normal ms-2">（各情绪类别的逐帧 softmax 概率）</span>
+          </div>
+          <div class="card-body p-2" style="height: 240px; position: relative;">
+            <canvas id="det-cls-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 微表情区间列表 -->
+        <div class="card shadow-sm">
+          <div class="card-header py-2 small fw-bold">
+            <i class="bi bi-list-ul me-1 text-success"></i>
+            检测到的微表情区间
+          </div>
+          <div class="card-body p-0">
+            <div id="det-intervals-table-wrap">
+              <table class="table table-hover table-sm mb-0" id="det-intervals-table">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3">#</th>
+                    <th>起始帧</th>
+                    <th>结束帧</th>
+                    <th>时长(s)</th>
+                    <th>起始时间</th>
+                    <th>情绪类别</th>
+                    <th class="text-center">动图预览</th>
+                  </tr>
+                </thead>
+                <tbody id="det-intervals-tbody"></tbody>
+              </table>
+            </div>
+            <div id="det-no-intervals" class="text-center text-muted py-4 d-none">
+              <i class="bi bi-info-circle me-1"></i>未检测到微表情区间
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end det-result-area -->
+
+      <!-- 错误 -->
+      <div id="det-error-alert" class="alert alert-danger d-none mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span id="det-error-msg"></span>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

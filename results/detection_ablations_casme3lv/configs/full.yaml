@@ -1,0 +1,85 @@
+data:
+  data_root: data/processed
+  dataset_group: casme3lv
+  fps: 30
+  processed_root: data/processed
+logging:
+  log_interval: 10
+  run_tag: detection_ablation_casme3lv_full
+  save_dir: checkpoints/detection_ablation_casme3lv_full
+  tensorboard_dir: runs/detection_ablation_casme3lv_full
+  use_timestamp_subdir: false
+loso:
+  results_dir: results/loso/detection_ablation_casme3lv_full
+  save_final_results: true
+  save_per_subject: true
+  use_timestamp_subdir: false
+model:
+  ablation:
+    face_input: onset
+    guidance_mode: full
+    use_guidance: true
+  classifier_dropout: 0.5051927023732775
+  cnn_dropout: 0.23382766016860948
+  fusion_type: attention
+  guidance_layers:
+  - 1
+  - 1
+  - 1
+  - 1
+  num_classes: 4
+  num_heads: 16
+  precomputed_scales:
+  - 0.025
+  - 0.1
+  - 0.2
+  - 0.4
+  - 0.8
+  - 1.2
+  scales:
+  - 0.025
+  - 0.1
+  - 0.2
+  - 0.4
+  share_weights: true
+  sr_ratios:
+  - 4
+  - 2
+  - 1
+  - 1
+  stage_blocks:
+  - 2
+  - 2
+  - 3
+  - 2
+  stage_channels:
+  - 64
+  - 96
+  - 192
+  - 384
+  transformer_dropout: 0.0017185212144986695
+  use_dual_task: true
+seed: 42
+spotting_eval:
+  enabled: false
+  eval_interval: 0
+  limit_videos: null
+  p: 0.45
+  stride_sec: 0.2
+  window_sec: 0.4
+training:
+  batch_size: 32
+  betas:
+  - 0.9
+  - 0.999
+  classification_loss_weight: 10.0
+  detection_loss_weight: 1.0
+  epochs: 5
+  grad_clip: 1.2361095809351645
+  learning_rate: 0.000947770030871716
+  min_lr: 9.47770030871716e-05
+  neutral_in_classification: true
+  num_workers: 4
+  optimizer: adamw
+  warmup_epochs: 0
+  weight_decay: 0.0006986515296124338

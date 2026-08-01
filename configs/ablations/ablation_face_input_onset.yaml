@@ -1,0 +1,54 @@
+data:
+  base_dir: data/processed
+  casme3_csv: data/processed/casme3_annotations.csv
+  composite_csvs:
+  - data/processed/casme2_annotations.csv
+  - data/processed/smic_hs_annotations.csv
+  - data/processed/samm_annotations.csv
+  dataset_group: composite
+  num_workers: 4
+  pin_memory: true
+
+ddp:
+  backend: nccl
+  find_unused_parameters: false
+
+logging:
+  log_interval: 10
+  save_dir: checkpoints
+  tensorboard_dir: runs
+
+loso:
+  results_dir: results/loso
+  save_final_results: true
+  save_per_subject: true
+
+model:
+  classifier_dropout: 0.5051927023732775
+  cnn_dropout: 0.23382766016860948
+  guidance_layers: [1, 1, 1, 1]
+  num_classes: 3
+  num_heads: 16
+  sr_ratios: [4, 2, 1, 1]
+  stage_blocks: [2, 2, 3, 2]
+  stage_channels: [64, 96, 192, 384]
+  transformer_dropout: 0.0017185212144986695
+
+  ablation:
+    use_guidance: true
+    guidance_mode: full
+    face_input: onset
+
+seed: 42
+
+training:
+  batch_size: 8
+  betas: [0.9, 0.999]
+  early_stopping_patience: 7
+  epochs: 30
+  grad_clip: 1.2361095809351645
+  lr: 0.0009477700308717159
+  min_lr: 9.47770030871716e-05
+  optimizer: adamw
+  warmup_epochs: 7
+  weight_decay: 0.0006986515296124338
