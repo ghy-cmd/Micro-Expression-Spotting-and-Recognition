@@ -1,0 +1,8 @@
+# 请将以下文件放置于此目录：
+#
+#   shape_predictor_68_face_landmarks.dat   （dlib 68点人脸关键点模型）
+#
+# 下载方式：
+#   wget http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2
+#   bzip2 -d shape_predictor_68_face_landmarks.dat.bz2
+#   mv shape_predictor_68_face_landmarks.dat weights/dlib/

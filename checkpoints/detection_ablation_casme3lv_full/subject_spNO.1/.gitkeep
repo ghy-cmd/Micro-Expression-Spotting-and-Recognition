@@ -1,0 +1,5 @@
+# 请将以下文件放置于此目录（功能二 / 长视频微表情检测 默认模型）：
+#
+#   epoch_4.pth
+#
+# 对应路径：checkpoints/detection_ablation_casme3lv_full/subject_spNO.1/epoch_4.pth

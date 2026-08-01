@@ -1,0 +1,5 @@
+# 请将以下文件放置于此目录（功能一 / 微表情识别 默认模型）：
+#
+#   best_model.pth
+#
+# 对应路径：checkpoints/ablations/ablation_face_input_onset/composite/subject_10/best_model.pth
