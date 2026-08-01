@@ -1,17 +1,3 @@
----
-license: cc-by-nc-4.0
-language:
-  - en
-  - zh
-tags:
-  - micro-expression
-  - facial-expression-recognition
-  - video-classification
-  - spotting
-  - pytorch
-pipeline_tag: video-classification
----
-
 # Micro-Expression Spotting and Recognition
 
 **[中文文档](README_zh.md)** | English
