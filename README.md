@@ -124,4 +124,4 @@ See [docs/TRAINING_GUIDE.md](docs/TRAINING_GUIDE.md) for full training guide.
 
 ## License
 
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — free for academic & personal use, **commercial use prohibited**.
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)

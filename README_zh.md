@@ -124,4 +124,4 @@ python detection/train_detection.py --config configs/detection_config.yaml
 
 ## 许可证
 
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — 允许学术研究与个人使用，**禁止商业用途**。
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
